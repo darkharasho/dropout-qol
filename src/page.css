@@ -1,0 +1,96 @@
+/* ---------- theater mode: player fills the window under the header ---------- */
+html.dq-theater #watch-player {
+  max-height: none !important;
+}
+html.dq-theater #watch-player > .embed:not(.is-sticky) {
+  padding-bottom: 0 !important;
+  max-height: none !important;
+  height: min(56.25vw, calc(100vh - var(--dq-header, 0px))) !important;
+}
+html.dq-theater #watch-player .embed-content {
+  max-height: none !important;
+}
+
+/* ---------- progress bars on thumbnails ---------- */
+.dq-has-bar {
+  position: relative;
+}
+.dq-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.25);
+  z-index: 3;
+  pointer-events: auto;
+}
+.dq-fill {
+  height: 100%;
+  background: #feea3b; /* dropout yellow */
+}
+.dq-watched .dq-fill {
+  background: #3ddc84;
+}
+.dq-watched img {
+  opacity: 0.55;
+}
+.dq-watched::after {
+  content: "✓ Watched";
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #3ddc84;
+  font: 600 12px/1.6 system-ui, sans-serif;
+  pointer-events: none;
+}
+
+/* ---------- toasts ---------- */
+#dq-toasts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 380px;
+}
+.dq-toast {
+  background: #1b1b1b;
+  color: #eee;
+  border: 1px solid #feea3b;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font: 14px/1.4 system-ui, sans-serif;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+.dq-toast b {
+  color: #feea3b;
+}
+.dq-toast-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+}
+.dq-toast-buttons button {
+  background: #feea3b;
+  color: #111;
+  border: 0;
+  border-radius: 4px;
+  padding: 5px 12px;
+  font: 600 13px system-ui, sans-serif;
+  cursor: pointer;
+}
+.dq-toast-buttons .dq-toast-close {
+  margin-left: auto;
+  background: transparent;
+  color: #aaa;
+  font-size: 18px;
+  padding: 0 4px;
+}

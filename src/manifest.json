@@ -1,0 +1,66 @@
+{
+  "manifest_version": 3,
+  "name": "Dropout QoL",
+  "version": "0.1.0",
+  "description": "Theater-size player, local watch progress, resume, sound on, and working autoplay for dropout.tv.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "dropout-qol@darkharasho",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.dropout.tv/*",
+    "*://*.vhx.tv/*",
+    "*://player.vimeo.com/*"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "action": {
+    "default_title": "Dropout QoL",
+    "default_popup": "popup.html",
+    "default_icon": "icons/icon.svg"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.dropout.tv/*"
+      ],
+      "js": [
+        "common.js",
+        "page.js"
+      ],
+      "css": [
+        "page.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://*.vhx.tv/*",
+        "*://player.vimeo.com/*"
+      ],
+      "js": [
+        "common.js",
+        "player.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ]
+}

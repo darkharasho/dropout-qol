@@ -2,3 +2,4 @@ dist/
 node_modules/
 .amo-submitted
 .web-extension-id
+.amo-upload-uuid

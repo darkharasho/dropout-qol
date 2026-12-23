@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Dropout QoL",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Theater-size player, local watch progress, resume, sound on, and working autoplay for dropout.tv.",
   "browser_specific_settings": {
     "gecko": {

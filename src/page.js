@@ -82,7 +82,10 @@
   function startNextCountdown() {
     if (!settings.autoNext || nextTimer) return;
     const next = findNext();
-    if (!next) return;
+    if (!next) {
+      toast(["Dropout QoL couldn't find the next video on this page."]);
+      return;
+    }
     let left = 5;
     const t = toast(
       ["Up next: ", { b: next.title }, " in ", { count: left }, "s"],
@@ -120,6 +123,25 @@
     if (document.visibilityState === "visible") reload();
     else document.addEventListener("visibilitychange", reload, { once: true });
   }
+
+  // Dropout's player also posts {"method":"ended"} to the page through its
+  // own API; use that as a second signal.
+  addEventListener("message", (e) => {
+    let host = "";
+    try {
+      host = new URL(e.origin).hostname;
+    } catch {}
+    if (!slug || !/(^|\.)vhx\.tv$/.test(host)) return;
+    let data = e.data;
+    if (typeof data === "string") {
+      try {
+        data = JSON.parse(data);
+      } catch {
+        return;
+      }
+    }
+    if (data && (data.method === "ended" || data.event === "ended")) startNextCountdown();
+  });
 
   // ---------- messages from the player iframe ----------
   let shownAutoplayHint = false;

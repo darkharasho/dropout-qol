@@ -40,6 +40,9 @@
         firstPlayDone: false,
         unmutedAt: 0,
         lastSave: 0,
+        ended: false,
+        lastT: 0,
+        lastTAt: 0,
       };
     };
     reset();
@@ -128,15 +131,38 @@
       }
     });
 
-    v.addEventListener("timeupdate", () => {
-      if (Date.now() - state.lastSave >= SAVE_EVERY_MS) report(false);
-    });
-    v.addEventListener("pause", () => report(true));
-    v.addEventListener("seeked", () => report());
-    v.addEventListener("ended", () => {
+    // Streaming players often never fire "ended": the stream stalls on its
+    // last frame a moment short of the duration, or the player pauses there.
+    // So treat any stop near the end as the end, once per video.
+    const NEAR_END = 15; // seconds
+    const left = () => v.duration - v.currentTime;
+    function markEnded() {
+      if (state.ended || !isFinite(v.duration) || v.duration <= 0) return;
+      state.ended = true;
       if (state.resumeSettled) toTop("progress", { t: v.duration, d: v.duration, paused: true });
       toTop("ended");
+    }
+
+    v.addEventListener("timeupdate", () => {
+      if (Date.now() - state.lastSave >= SAVE_EVERY_MS) report(false);
+      if (left() <= 1) markEnded();
+      state.lastT = v.currentTime;
+      state.lastTAt = Date.now();
     });
+    v.addEventListener("pause", () => {
+      report(true);
+      if (left() <= NEAR_END && !v.seeking) markEnded();
+    });
+    v.addEventListener("seeked", () => {
+      report();
+      if (left() > NEAR_END) state.ended = false; // rewound: allow another end
+    });
+    v.addEventListener("ended", markEnded);
+    // Stall detector: "playing" but the clock hasn't moved for 4 s near the end.
+    setInterval(() => {
+      if (v.paused || v.ended || state.ended || !state.lastTAt) return;
+      if (Date.now() - state.lastTAt > 4000 && left() <= NEAR_END) markEnded();
+    }, 1000);
     v.addEventListener("error", () => toTop("player-error"));
     addEventListener("pagehide", () => report());
 

@@ -19,12 +19,24 @@ const card = (slug, title) => `<li class="js-collection-item item-type-video"><d
 const epPage = (slug, next) => `<!doctype html><html><head><title>${slug} - Dropout</title>${CSS}</head><body>
 <header>Header</header>
 <section id="watch-player" class="full-width-container background-black contain top-container">
-<div class="embed" data-sticky-player><iframe src="https://embed.vhx.tv/videos/1?api=1&autoplay=1&is_trailer=false" allow="autoplay; fullscreen"></iframe></div></section>
+<div class="embed" data-sticky-player><iframe src="https://embed.vhx.tv/videos/1?api=1&autoplay=1&is_trailer=false&mode=${MODES[slug] || ""}" allow="autoplay; fullscreen"></iframe></div></section>
 <div id="watch-info"><h1>Episode ${slug}</h1></div>
 ${next ? `<div class="row margin-top-large"><h3>Up Next in <a href="#">Season 1</a></h3><ul>${card(next, "Title of " + next)}</ul></div>` : ""}
 </body></html>`;
 const listPage = `<!doctype html><html><head><title>Show</title>${CSS}</head><body><header>Header</header><ul>${card("ep-one","One")}${card("ep-two","Two")}${card("ep-three","Three")}</ul></body></html>`;
-const embedPage = `<!doctype html><html><body style="margin:0;background:#000"><video autoplay muted playsinline src="https://embed.vhx.tv/media.webm" style="width:100%;height:100%"></video></body></html>`;
+// ep-two: the player pauses 3 s before the end and never fires "ended" (like a stalled stream).
+// ep-three: the player only announces the end through its postMessage API.
+const MODES = { "ep-two": "pause", "ep-three": "postmsg" };
+const embedPage = `<!doctype html><html><body style="margin:0;background:#000"><video autoplay muted playsinline src="https://embed.vhx.tv/media.webm" style="width:100%;height:100%"></video>
+<script>
+const mode = new URLSearchParams(location.search).get("mode");
+const v = document.querySelector("video");
+let sent = false;
+v.addEventListener("timeupdate", () => {
+  if (mode === "pause" && v.duration - v.currentTime < 3) v.pause();
+  if (mode === "postmsg" && v.currentTime > 6 && !sent) { sent = true; parent.postMessage(JSON.stringify({ method: "ended" }), "*"); }
+});
+</script></body></html>`;
 
 function route(url) {
   const u = new URL(url);
@@ -35,7 +47,7 @@ function route(url) {
   if (u.hostname === "watch.dropout.tv") {
     const m = u.pathname.match(/\/videos\/([^/]+)/);
     if (m) {
-      const order = ["ep-one", "ep-two", "ep-three"];
+      const order = ["ep-one", "ep-two", "ep-three", "ep-four"];
       return ["text/html", epPage(m[1], order[order.indexOf(m[1]) + 1])];
     }
     return ["text/html", listPage];
@@ -168,6 +180,21 @@ await nav("https://watch.dropout.tv/show/season:1/videos/ep-one");
 await sleep(3000);
 v = await vid();
 check("watched video restarts from 0", v.t < 10 && !v.paused, v);
+
+// 7. Player pauses just before the end without "ended" -> still counts as the end.
+await nav("https://watch.dropout.tv/show/season:1/videos/ep-two");
+await sleep(3000);
+await vid("v.currentTime = 80; await v.play()");
+await sleep(10000);
+console.log("    ep-two player after stall:", JSON.stringify(await vid()));
+let upnext = await evalIn(top, `return [...document.querySelectorAll(".dq-toast")].map(t => t.textContent).find(t => t.includes("Up next")) || null;`);
+check("stalled/paused near end still starts Up Next", !!upnext && upnext.includes("ep-three"), upnext);
+
+// 8. Player API postMessage {"method":"ended"} alone starts Up Next.
+await nav("https://watch.dropout.tv/show/season:1/videos/ep-three");
+await sleep(8000);
+upnext = await evalIn(top, `return [...document.querySelectorAll(".dq-toast")].map(t => t.textContent).find(t => t.includes("Up next")) || null;`);
+check("player API 'ended' message starts Up Next", !!upnext && upnext.includes("ep-four"), upnext);
 
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
 await send("session.end").catch(() => {});

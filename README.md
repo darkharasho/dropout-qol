@@ -10,6 +10,8 @@ A Firefox / Zen add-on that adds a few quality-of-life fixes to [dropout.tv](htt
 
 Each feature can be turned off from the toolbar popup, which also has a "Clear watch progress" button.
 
+This is an unofficial, fan-made add-on. It isn't affiliated with or endorsed by Dropout. It collects no data, and it only runs on dropout.tv and its video player.
+
 ## Sound on: one browser setting
 
 Firefox-based browsers block video sound until you've clicked the page. When that happens, Dropout's player falls back to muted playback, and no add-on can override the block. The fix is a per-site permission:
@@ -40,3 +42,7 @@ Dropout runs on Vimeo OTT. The page is `watch.dropout.tv/.../videos/<slug>`, and
 ## Tests
 
 `tests/run.sh` runs an end-to-end test in headless Firefox (the flatpak `org.mozilla.firefox`) over WebDriver BiDi. Mock dropout and player pages are served by request interception, along with a generated 90-second video. It needs `node` and `ffmpeg`.
+
+## License
+
+MIT

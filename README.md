@@ -39,6 +39,10 @@ Dropout runs on Vimeo OTT. The page is `watch.dropout.tv/.../videos/<slug>`, and
 - `src/player.js` runs inside the player iframes. It seeks to the saved position, unmutes, and reports progress and the end of the video.
 - `src/background.js` relays messages between the two, since they're on different origins.
 
+## Publishing
+
+`scripts/sign.sh` submits the current version to addons.mozilla.org (listed). It needs `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` set. Bump `version` in `src/manifest.json` before each submission, because AMO never accepts the same version twice. The first submission also sends the listing text from `amo-metadata.json`.
+
 ## Tests
 
 `tests/run.sh` runs an end-to-end test in headless Firefox (the flatpak `org.mozilla.firefox`) over WebDriver BiDi. Mock dropout and player pages are served by request interception, along with a generated 90-second video. It needs `node` and `ffmpeg`.

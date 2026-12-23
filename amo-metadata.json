@@ -1,0 +1,16 @@
+{
+  "categories": ["photos-music-videos"],
+  "summary": {
+    "en-US": "Quality-of-life fixes for dropout.tv: a bigger theater-size player, watch progress on every thumbnail, resume where you left off, sound on by default and autoplay that actually plays the next episode."
+  },
+  "description": {
+    "en-US": "Makes watching dropout.tv nicer:\n\n• Theater-size player: the video fills the window width, up to the window height below the site header.\n• Watch progress on every thumbnail: a yellow bar shows how far into each episode you are. Finished episodes get a green bar and a \"✓ Watched\" badge.\n• Resume: opening an episode you're partway through picks up where you left off. If the tab gets unloaded while paused, it comes back at the same spot, still paused.\n• Sound on: videos start unmuted. (Firefox blocks autoplay sound by default; set Autoplay to \"Allow Audio and Video\" for watch.dropout.tv in the site permissions. Until then the add-on offers a one-click \"Turn sound on\" button.)\n• Autoplay that works: when an episode ends, a 5-second \"Up next\" countdown (Play now / Cancel) starts the next video.\n\nEvery feature can be switched off from the toolbar popup. Watch progress is stored only in your browser. The add-on collects no data and runs only on dropout.tv and its video player.\n\nUnofficial and fan-made; not affiliated with or endorsed by Dropout.\n\nSource: https://github.com/darkharasho/dropout-qol"
+  },
+  "homepage": { "en-US": "https://github.com/darkharasho/dropout-qol" },
+  "support_url": { "en-US": "https://github.com/darkharasho/dropout-qol/issues" },
+  "version": {
+    "license": "MIT",
+    "release_notes": { "en-US": "First release: theater-size player, local watch progress, resume, sound on and autoplay next." },
+    "approval_notes": "The source is plain, unminified JavaScript (no build step); the .xpi is a zip of the src/ folder at https://github.com/darkharasho/dropout-qol. Testing it fully needs a paid Dropout subscription, since the player only loads when you're signed in. The repo includes an end-to-end test (tests/run.sh) that runs every feature against mock dropout.tv and embed.vhx.tv pages in headless Firefox. Content scripts: page.js on dropout.tv pages (theater CSS, thumbnail progress bars, Up Next countdown) and player.js inside the embed.vhx.tv / player.vimeo.com player iframes (seek to the saved position, unmute, report progress). The background script only relays messages between the two frames. Storage is browser.storage.local only; there are no network requests."
+  }
+}
